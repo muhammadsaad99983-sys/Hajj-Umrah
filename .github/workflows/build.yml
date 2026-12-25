@@ -47,7 +47,7 @@ jobs:
           $IM /tmp/icon512.png -resize 192x192 android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
 
       # Adds: ads package, Kaaba image asset, minSdk 23, internet permission,
-      # AdMob App ID, and the WorkManager fix that stops a start-up crash.
+      # AdMob App ID, newer Android build plugin, and the WorkManager fix.
       - name: Configure project
         run: |
           python3 - <<'PY'
@@ -58,6 +58,12 @@ jobs:
           p.write_text(s)
           pathlib.Path('assets').mkdir(exist_ok=True)
           pathlib.Path('assets/kaaba_diagram.jpg').write_bytes(pathlib.Path('kaaba_diagram.jpg').read_bytes())
+          for f in ['android/settings.gradle.kts', 'android/settings.gradle', 'android/build.gradle.kts', 'android/build.gradle']:
+              g = pathlib.Path(f)
+              if g.exists():
+                  t = g.read_text()
+                  if 'com.android' in t:
+                      g.write_text(t.replace('8.1.0', '8.2.2'))
           for f in ['android/app/build.gradle.kts', 'android/app/build.gradle']:
               g = pathlib.Path(f)
               if g.exists():
