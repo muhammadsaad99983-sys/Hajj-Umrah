@@ -17,9 +17,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Pinned Flutter version so the ads package builds correctly.
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version: 3.27.4
 
       # Creates the android/ folder (this zip only contains the Dart source).
       - run: flutter create --project-name aasan_hajj_umrah --org com.aasanhajj --platforms android .
