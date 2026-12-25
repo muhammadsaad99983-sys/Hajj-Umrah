@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
 import 'ads_banner.dart';
+import 'content_folders.dart';
 import 'kaaba_diagram_screen.dart';
-import 'kaaba_painter.dart';
 import 'strings.dart';
 import 'umrah_steps.dart';
 
@@ -40,39 +40,59 @@ class HomeScreen extends StatelessWidget {
         child: SafeArea(
           child: Column(
             children: [
-              // Big Kaaba picture
+              // Kaaba photo
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsets.all(20),
-                  child: CustomPaint(
-                    painter: const KaabaPainter(),
-                    child: const SizedBox.expand(),
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(20),
+                    child: const Image(
+                      image: AssetImage('assets/home_kaaba.jpg'),
+                      fit: BoxFit.cover,
+                      width: double.infinity,
+                    ),
                   ),
                 ),
               ),
-              // Folders below the picture
+              // Folders
               _FolderCard(
                 title: kFolderTitle,
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const UmrahFolderScreen()),
+                onTap: () => _open(context, const UmrahFolderScreen()),
+              ),
+              const SizedBox(height: 8),
+              _FolderCard(
+                title: kDuasFolderTitle,
+                onTap: () => _open(
+                  context,
+                  const ContentFolderScreen(title: kDuasFolderTitle, items: kDuas),
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 8),
+              _FolderCard(
+                title: kPostsFolderTitle,
+                onTap: () => _open(
+                  context,
+                  const ContentFolderScreen(title: kPostsFolderTitle, items: kPosts),
+                ),
+              ),
+              const SizedBox(height: 8),
               _FolderCard(
                 title: kKaabaFolderTitle,
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const KaabaDiagramScreen()),
-                ),
+                onTap: () => _open(context, const KaabaDiagramScreen()),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 12),
               // Advertisement banner
               const AdBanner(),
-              const SizedBox(height: 8),
+              const SizedBox(height: 6),
             ],
           ),
         ),
       ),
     );
+  }
+
+  void _open(BuildContext context, Widget page) {
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => page));
   }
 }
 
@@ -88,22 +108,22 @@ class _FolderCard extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Material(
         color: Colors.white,
-        elevation: 4,
-        borderRadius: BorderRadius.circular(20),
+        elevation: 3,
+        borderRadius: BorderRadius.circular(16),
         child: InkWell(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(16),
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             child: Row(
               children: [
-                const Icon(Icons.folder, size: 48, color: Color(0xFFC9A227)),
-                const SizedBox(width: 16),
+                const Icon(Icons.folder, size: 36, color: Color(0xFFC9A227)),
+                const SizedBox(width: 14),
                 Expanded(
                   child: Text(
                     title,
                     style: const TextStyle(
-                      fontSize: 20,
+                      fontSize: 18,
                       fontWeight: FontWeight.bold,
                       color: Color(0xFF0B3D2E),
                     ),

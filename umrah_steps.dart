@@ -10,8 +10,7 @@ class UmrahStep {
 
 const String kFolderTitle = 'آسان عمرہ قدم بقدم';
 
-const String kSourceLine =
-    'ماخوذ: عمرہ کا طریقہ قدم بہ قدم۔ تصدیق شدہ: حضرت مولانا سجان محمود صاحب رحمۃ اللہ علیہ، ناظم دارالعلوم کراچی۔';
+const String kSourceLine = '';
 
 const List<UmrahStep> kUmrahSteps = [
   UmrahStep(
