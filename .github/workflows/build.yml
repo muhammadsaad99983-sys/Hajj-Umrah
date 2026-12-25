@@ -24,15 +24,19 @@ jobs:
       # Creates the android/ folder (this zip only contains the Dart source).
       - run: flutter create --project-name aasan_hajj_umrah --org com.aasanhajj --platforms android .
 
-      # Sets the app icon from kaaba.jpg (center-cropped to a square).
+      # Sets the app icon from kaaba.jpg. If this step fails, the build still continues.
       - name: Set app icon
+        continue-on-error: true
         run: |
-          convert kaaba.jpg -resize 512x512^ -gravity center -extent 512x512 /tmp/icon512.png
-          convert /tmp/icon512.png -resize 48x48 android/app/src/main/res/mipmap-mdpi/ic_launcher.png
-          convert /tmp/icon512.png -resize 72x72 android/app/src/main/res/mipmap-hdpi/ic_launcher.png
-          convert /tmp/icon512.png -resize 96x96 android/app/src/main/res/mipmap-xhdpi/ic_launcher.png
-          convert /tmp/icon512.png -resize 144x144 android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png
-          convert /tmp/icon512.png -resize 192x192 android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+          sudo apt-get update -y
+          sudo apt-get install -y imagemagick
+          IM=$(command -v magick || command -v convert)
+          $IM kaaba.jpg -resize 512x512^ -gravity center -extent 512x512 /tmp/icon512.png
+          $IM /tmp/icon512.png -resize 48x48 android/app/src/main/res/mipmap-mdpi/ic_launcher.png
+          $IM /tmp/icon512.png -resize 72x72 android/app/src/main/res/mipmap-hdpi/ic_launcher.png
+          $IM /tmp/icon512.png -resize 96x96 android/app/src/main/res/mipmap-xhdpi/ic_launcher.png
+          $IM /tmp/icon512.png -resize 144x144 android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png
+          $IM /tmp/icon512.png -resize 192x192 android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
 
       # Adds: ads package, Kaaba image asset, minSdk 23, internet permission,
       # AdMob App ID, and the WorkManager fix that stops a start-up crash.
