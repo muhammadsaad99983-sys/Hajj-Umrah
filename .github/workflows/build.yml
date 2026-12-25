@@ -17,35 +17,47 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version: '3.27.4'
 
       # Creates the android/ folder (this zip only contains the Dart source).
       - run: flutter create --project-name aasan_hajj_umrah --org com.aasanhajj --platforms android .
 
       # Sets the app icon from kaaba.jpg (center-cropped to a square).
+      # continue-on-error: a failed icon step will not stop the build.
       - name: Set app icon
+        continue-on-error: true
         run: |
-          convert kaaba.jpg -resize 512x512^ -gravity center -extent 512x512 /tmp/icon512.png
-          convert /tmp/icon512.png -resize 48x48 android/app/src/main/res/mipmap-mdpi/ic_launcher.png
-          convert /tmp/icon512.png -resize 72x72 android/app/src/main/res/mipmap-hdpi/ic_launcher.png
-          convert /tmp/icon512.png -resize 96x96 android/app/src/main/res/mipmap-xhdpi/ic_launcher.png
-          convert /tmp/icon512.png -resize 144x144 android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png
-          convert /tmp/icon512.png -resize 192x192 android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+          sudo apt-get update -y
+          sudo apt-get install -y imagemagick
+          IM=$(command -v magick || command -v convert)
+          $IM kaaba.jpg -resize 512x512^ -gravity center -extent 512x512 /tmp/icon512.png
+          for pair in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
+            d=${pair%%:*}
+            s=${pair##*:}
+            $IM /tmp/icon512.png -resize ${s}x${s} android/app/src/main/res/mipmap-$d/ic_launcher.png
+          done
 
-      # Adds: ads package, Kaaba image asset, minSdk 23, internet permission,
-      # AdMob App ID, and the WorkManager fix that stops a start-up crash.
+      # Adds: ads package, Kaaba image assets, minSdk 23, internet permission,
+      # AdMob App ID, the WorkManager fix, Gradle plugin version and Jetifier off.
       - name: Configure project
         run: |
           python3 - <<'PY'
           import os, re, pathlib
           p = pathlib.Path('pubspec.yaml'); s = p.read_text()
           s = re.sub(r'^dependencies:\n', 'dependencies:\n  google_mobile_ads: ^5.0.0\n', s, count=1, flags=re.M)
-          s = re.sub(r'^flutter:\n', 'flutter:\n  assets:\n    - assets/kaaba_diagram.jpg\n', s, count=1, flags=re.M)
+          s = re.sub(r'^flutter:\n', 'flutter:\n  assets:\n    - assets/kaaba_diagram.jpg\n    - assets/home_kaaba.jpg\n', s, count=1, flags=re.M)
           p.write_text(s)
           pathlib.Path('assets').mkdir(exist_ok=True)
-          pathlib.Path('assets/kaaba_diagram.jpg').write_bytes(pathlib.Path('kaaba_diagram.jpg').read_bytes())
+          for name in ['kaaba_diagram.jpg', 'home_kaaba.jpg']:
+              pathlib.Path('assets/' + name).write_bytes(pathlib.Path(name).read_bytes())
           for f in ['android/app/build.gradle.kts', 'android/app/build.gradle']:
               g = pathlib.Path(f)
               if g.exists():
@@ -53,6 +65,15 @@ jobs:
                   t = re.sub(r'minSdk\s*=\s*flutter\.minSdkVersion', 'minSdk = 23', t)
                   t = re.sub(r'minSdkVersion\s+flutter\.minSdkVersion', 'minSdkVersion 23', t)
                   g.write_text(t)
+          for f in ['android/settings.gradle', 'android/settings.gradle.kts', 'android/build.gradle', 'android/build.gradle.kts']:
+              g = pathlib.Path(f)
+              if g.exists():
+                  t = g.read_text()
+                  if 'com.android' in t:
+                      g.write_text(t.replace('8.1.0', '8.2.2'))
+          gp = pathlib.Path('android/gradle.properties')
+          gt = gp.read_text() if gp.exists() else ''
+          gp.write_text(gt + '\nandroid.enableJetifier=false\n')
           m = pathlib.Path('android/app/src/main/AndroidManifest.xml'); x = m.read_text()
           def head(mo):
               attrs = mo.group(1)
