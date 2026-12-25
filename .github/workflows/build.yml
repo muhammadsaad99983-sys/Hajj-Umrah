@@ -5,6 +5,12 @@ on:
     branches: [main]
   workflow_dispatch:
 
+env:
+  # AdMob App ID for this app (test ID until you replace it)
+  ADMOB_APP_ID: ca-app-pub-3940256099942544~3347511713
+  # AdMob banner ad unit ID (test ID until you replace it)
+  BANNER_AD_UNIT_ID: ca-app-pub-3940256099942544/6300978111
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -18,9 +24,55 @@ jobs:
       # Creates the android/ folder (this zip only contains the Dart source).
       - run: flutter create --project-name aasan_hajj_umrah --org com.aasanhajj --platforms android .
 
+      # Sets the app icon from kaaba.jpg (center-cropped to a square).
+      - name: Set app icon
+        run: |
+          convert kaaba.jpg -resize 512x512^ -gravity center -extent 512x512 /tmp/icon512.png
+          convert /tmp/icon512.png -resize 48x48 android/app/src/main/res/mipmap-mdpi/ic_launcher.png
+          convert /tmp/icon512.png -resize 72x72 android/app/src/main/res/mipmap-hdpi/ic_launcher.png
+          convert /tmp/icon512.png -resize 96x96 android/app/src/main/res/mipmap-xhdpi/ic_launcher.png
+          convert /tmp/icon512.png -resize 144x144 android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png
+          convert /tmp/icon512.png -resize 192x192 android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+
+      # Adds: ads package, Kaaba image asset, minSdk 23, internet permission,
+      # AdMob App ID, and the WorkManager fix that stops a start-up crash.
+      - name: Configure project
+        run: |
+          python3 - <<'PY'
+          import os, re, pathlib
+          p = pathlib.Path('pubspec.yaml'); s = p.read_text()
+          s = re.sub(r'^dependencies:\n', 'dependencies:\n  google_mobile_ads: ^5.0.0\n', s, count=1, flags=re.M)
+          s = re.sub(r'^flutter:\n', 'flutter:\n  assets:\n    - assets/kaaba_diagram.jpg\n', s, count=1, flags=re.M)
+          p.write_text(s)
+          pathlib.Path('assets').mkdir(exist_ok=True)
+          pathlib.Path('assets/kaaba_diagram.jpg').write_bytes(pathlib.Path('kaaba_diagram.jpg').read_bytes())
+          for f in ['android/app/build.gradle.kts', 'android/app/build.gradle']:
+              g = pathlib.Path(f)
+              if g.exists():
+                  t = g.read_text()
+                  t = re.sub(r'minSdk\s*=\s*flutter\.minSdkVersion', 'minSdk = 23', t)
+                  t = re.sub(r'minSdkVersion\s+flutter\.minSdkVersion', 'minSdkVersion 23', t)
+                  g.write_text(t)
+          m = pathlib.Path('android/app/src/main/AndroidManifest.xml'); x = m.read_text()
+          def head(mo):
+              attrs = mo.group(1)
+              if 'xmlns:tools' not in attrs:
+                  attrs += ' xmlns:tools="http://schemas.android.com/tools"'
+              return '<manifest' + attrs + '>\n    <uses-permission android:name="android.permission.INTERNET"/>\n    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>'
+          x = re.sub(r'<manifest([^>]*)>', head, x, count=1)
+          block = (
+              '    <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="' + os.environ['ADMOB_APP_ID'] + '"/>\n'
+              '        <provider android:name="androidx.startup.InitializationProvider" android:authorities="${applicationId}.androidx-startup" android:exported="false" tools:node="merge">\n'
+              '            <meta-data android:name="androidx.work.WorkManagerInitializer" android:value="androidx.startup" tools:node="remove"/>\n'
+              '        </provider>\n    '
+          )
+          x = x.replace('</application>', block + '</application>', 1)
+          m.write_text(x)
+          PY
+
       - run: flutter pub get
 
-      - run: flutter build apk --release
+      - run: flutter build apk --release --dart-define=BANNER_AD_UNIT_ID=$BANNER_AD_UNIT_ID
 
       - uses: actions/upload-artifact@v4
         with:
