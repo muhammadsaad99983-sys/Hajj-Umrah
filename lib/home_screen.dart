@@ -2,9 +2,13 @@ import 'package:flutter/material.dart';
 
 import 'ads_banner.dart';
 import 'content_folders.dart';
+import 'hajj_steps.dart';
 import 'kaaba_diagram_screen.dart';
 import 'strings.dart';
 import 'umrah_steps.dart';
+import 'bab_us_salam.dart';
+import 'ehram_tawaf_duas.dart';
+import 'ziyarat_steps.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -58,6 +62,46 @@ class HomeScreen extends StatelessWidget {
               _FolderCard(
                 title: kFolderTitle,
                 onTap: () => _open(context, const UmrahFolderScreen()),
+              ),
+              const SizedBox(height: 8),
+              _FolderCard(
+                title: kHajjFolderTitle,
+                onTap: () => _open(
+                  context,
+                  const ContentFolderScreen(title: kHajjFolderTitle, items: kHajjSteps),
+                ),
+              ),
+              const SizedBox(height: 8),
+              _FolderCard(
+                title: kMakkahZiyaratTitle,
+                onTap: () => _open(
+                  context,
+                  const ContentFolderScreen(title: kMakkahZiyaratTitle, items: kMakkahZiyarat),
+                ),
+              ),
+              const SizedBox(height: 8),
+              _FolderCard(
+                title: kMadinahZiyaratTitle,
+                onTap: () => _open(
+                  context,
+                  const ContentFolderScreen(title: kMadinahZiyaratTitle, items: kMadinahZiyarat),
+                ),
+              ),
+              const SizedBox(height: 8),
+              _FolderCard(
+                title: kBabFolderTitle,
+                onTap: () => _open(
+                  context,
+                  const ContentFolderScreen(title: kBabFolderTitle, items: kBabItems),
+                ),
+              ),
+              const SizedBox(height: 8),
+              _FolderCard(
+                title: kEhramDuasTitle,
+                onTap: () => _open(
+                  context,
+                  const ContentFolderScreen(title: kEhramDuasTitle, items: kEhramDuas),
+                ),
               ),
               const SizedBox(height: 8),
               _FolderCard(
