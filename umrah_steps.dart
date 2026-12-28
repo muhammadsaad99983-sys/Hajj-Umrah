@@ -172,14 +172,21 @@ class _IntroCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Card(
-      margin: EdgeInsets.only(bottom: 12),
-      child: Padding(
-        padding: EdgeInsets.all(14),
-        child: Text(
-          'عمرہ کا طریقہ پہلے کسی مستند کتاب میں توجہ سے پڑھ لیں۔ اس کے بعد نیچے دیے گئے نمبروں کی ترتیب سے ان شاءاللہ آپ آسانی سے عمرہ ادا کریں گے۔ اگر کسی جگہ کوئی بات سمجھ میں نہ آئے تو اس کی تفصیل کتاب میں ضرور دیکھ لیں۔',
-          style: TextStyle(fontSize: 16, height: 1.8),
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [Color(0xFF0B6B4F), Color(0xFF2E9D78)],
         ),
+        borderRadius: BorderRadius.circular(18),
+        boxShadow: const [
+          BoxShadow(color: Colors.black26, blurRadius: 6, offset: Offset(0, 3)),
+        ],
+      ),
+      child: const Text(
+        'عمرہ کا طریقہ پہلے کسی مستند کتاب میں توجہ سے پڑھ لیں۔ اس کے بعد نیچے دیے گئے نمبروں کی ترتیب سے ان شاءاللہ آپ آسانی سے عمرہ ادا کریں گے۔ اگر کسی جگہ کوئی بات سمجھ میں نہ آئے تو اس کی تفصیل کتاب میں ضرور دیکھ لیں۔',
+        style: TextStyle(fontSize: 16, height: 1.8, color: Colors.white),
       ),
     );
   }
@@ -196,6 +203,12 @@ class _StepCard extends StatelessWidget {
     final theme = Theme.of(context);
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
+      color: const Color(0xFFF4FBF7),
+      elevation: 2,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: const BorderSide(color: Color(0xFFC9A227), width: 1.2),
+      ),
       child: Padding(
         padding: const EdgeInsets.all(14),
         child: Column(
